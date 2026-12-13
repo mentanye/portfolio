@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cardápio online - Marmitaria Sabor de Casa (exemplo)</title>
+<meta name="description" content="Modelo de cardápio online com pedido pelo WhatsApp para marmitarias e restaurantes.">
+<style>
+  :root{
+    --bg:#fffaf3; --card:#fff; --ink:#2b2118; --muted:#7a6a5c; --brand:#c2410c; --brand-2:#ea580c;
+    --ok:#15803d; --line:#eadfd3; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:96px}
+  .demo{background:#2b2118;color:#fde68a;text-align:center;font-size:13px;padding:6px 10px}
+  header{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;padding:28px 18px 22px}
+  .wrap{max-width:760px;margin:0 auto}
+  header h1{margin:0 0 4px;font-size:26px}
+  header p{margin:0;opacity:.92}
+  .status{display:inline-flex;gap:6px;align-items:center;margin-top:12px;background:rgba(255,255,255,.18);padding:5px 11px;border-radius:99px;font-size:14px}
+  .dot{width:9px;height:9px;border-radius:50%;background:#4ade80}
+  .dot.off{background:#fca5a5}
+  nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+  nav.tabs a{display:inline-block;padding:12px 14px;color:var(--muted);text-decoration:none;font-weight:600;font-size:15px}
+  nav.tabs a:hover{color:var(--brand)}
+  main{padding:10px 14px}
+  h2{font-size:19px;margin:22px 4px 10px}
+  .item{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:10px}
+  .thumb{flex:0 0 64px;height:64px;border-radius:12px;display:grid;place-items:center;font-size:30px;background:#fde8d7}
+  .info{flex:1;min-width:0}
+  .info h3{margin:0 0 3px;font-size:16px}
+  .info p{margin:0 0 8px;color:var(--muted);font-size:14px;line-height:1.35}
+  .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .size{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 10px;font-size:14px;cursor:pointer}
+  .size b{color:var(--brand)}
+  .size:hover{border-color:var(--brand)}
+  .price{font-weight:700;color:var(--brand)}
+  .add{margin-left:auto;border:0;background:var(--brand);color:#fff;border-radius:10px;padding:8px 12px;font-weight:700;cursor:pointer}
+  .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 14px;box-shadow:0 -6px 20px rgba(0,0,0,.06)}
+  .bar .wrap{display:flex;align-items:center;gap:12px}
+  .bar .tot{flex:1}
+  .bar small{color:var(--muted)}
+  .btn{border:0;border-radius:12px;padding:13px 18px;font-weight:700;font-size:16px;cursor:pointer}
+  .btn.wa{background:var(--ok);color:#fff}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);max-height:92vh}
+  dialog::backdrop{background:rgba(0,0,0,.45)}
+  .dlg{padding:18px}
+  .dlg h3{margin:0 0 10px}
+  .line{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:15px}
+  .qty{display:inline-flex;gap:6px;align-items:center}
+  .qty button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:16px}
+  label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+  input,textarea,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit}
+  .seg{display:flex;gap:8px}
+  .seg label{flex:1;margin:0;border:1px solid var(--line);border-radius:10px;padding:10px;font-weight:600;cursor:pointer;text-align:center}
+  .seg input{width:auto;margin-right:6px}
+  pre{white-space:pre-wrap;background:#f6f1ea;border-radius:10px;padding:12px;font-size:14px}
+  .actions{display:flex;gap:8px;margin-top:14px}
+  .actions .btn{flex:1}
+  .ghost{background:#f1e9df;color:var(--ink)}
+  .err{color:#b91c1c;font-size:14px;margin-top:8px;min-height:1em}
+  footer{color:var(--muted);text-align:center;font-size:13px;padding:24px 14px}
+</style>
+</head>
+<body>
+<div class="demo">Modelo de demonstração: empresa, pratos e preços fictícios.</div>
+<header>
+  <div class="wrap">
+    <h1>Marmitaria Sabor de Casa</h1>
+    <p>Comida caseira mineira. Entrega no bairro ou retirada no balcão.</p>
+    <span class="status"><span class="dot" id="dot"></span><span id="status">Verificando horário...</span></span>
+  </div>
+</header>
+<nav class="tabs"><div class="wrap" id="tabs"></div></nav>
+<main class="wrap" id="menu"></main>
+<footer>Pedido montado aqui e enviado pronto pelo WhatsApp. Sem app e sem taxa de plataforma.</footer>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="tot"><strong id="total">R$ 0,00</strong><br><small id="count">Carrinho vazio</small></div>
+    <button class="btn wa" id="open" disabled>Ver pedido</button>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <form class="dlg" method="dialog" id="form">
+    <h3>Seu pedido</h3>
+    <div id="lines"></div>
+    <div class="line"><span>Taxa de entrega</span><span id="fee">R$ 0,00</span></div>
+    <div class="line"><strong>Total</strong><strong id="grand">R$ 0,00</strong></div>
+
+    <label>Seu nome</label>
+    <input id="name" autocomplete="name" placeholder="Ex.: Ana">
+    <label>Como quer receber?</label>
+    <div class="seg">
+      <label><input type="radio" name="mode" value="entrega" checked>Entrega</label>
+      <label><input type="radio" name="mode" value="retirada">Retirada</label>
+    </div>
+    <div id="addrBox">
+      <label>Endereço com número e bairro</label>
+      <input id="addr" autocomplete="street-address" placeholder="Rua, número, bairro">
+    </div>
+    <label>Pagamento</label>
+    <select id="pay"><option>Pix</option><option>Cartão na entrega</option><option>Dinheiro</option></select>
+    <label>Observações</label>
+    <textarea id="obs" rows="2" placeholder="Ex.: sem cebola, troco para 50"></textarea>
+    <div class="err" id="err"></div>
+    <div class="actions">
+      <button class="btn ghost" value="cancel">Voltar</button>
+      <button class="btn wa" id="send" value="default">Enviar pelo WhatsApp</button>
+    </div>
+    <div id="preview" hidden>
+      <label>Mensagem que chega no WhatsApp da loja</label>
+      <pre id="msg"></pre>
+    </div>
+  </form>
+</dialog>
+
+<script>
+// Para usar de verdade: trocar o número abaixo pelo da loja (só dígitos, com 55 e DDD) e DEMO = false.
+const LOJA = { whatsapp: "5532900000000", taxa: 5, abre: 10.5, fecha: 15 };
+const DEMO = true;
+
+const MENU = [
+  { cat: "Marmitas do dia", itens: [
+    { id: "m1", ico: "🍛", nome: "Frango ao molho", desc: "Arroz, feijão, frango ao molho, farofa e salada.", tam: { P: 18, M: 22, G: 26 } },
+    { id: "m2", ico: "🥩", nome: "Carne de panela", desc: "Arroz, feijão tropeiro, carne de panela e couve.", tam: { P: 20, M: 24, G: 28 } },
+    { id: "m3", ico: "🐟", nome: "Tilápia grelhada", desc: "Arroz, purê de batata, tilápia e legumes.", tam: { P: 22, M: 26, G: 30 } },
+  ]},
+  { cat: "Fit", itens: [
+    { id: "f1", ico: "🥗", nome: "Frango com batata-doce", desc: "Peito grelhado, batata-doce e brócolis.", tam: { Única: 24 } },
+    { id: "f2", ico: "🥦", nome: "Escondidinho fit", desc: "Mandioquinha com carne moída magra.", tam: { Única: 25 } },
+  ]},
+  { cat: "Bebidas", itens: [
+    { id: "b1", ico: "🥤", nome: "Refrigerante lata", desc: "350 ml.", tam: { Única: 6 } },
+    { id: "b2", ico: "🍊", nome: "Suco natural", desc: "Laranja ou maracujá, 500 ml.", tam: { Única: 9 } },
+  ]},
+  { cat: "Sobremesas", itens: [
+    { id: "s1", ico: "🍮", nome: "Pudim de leite", desc: "Fatia.", tam: { Única: 8 } },
+  ]},
+];
+
+const brl = v => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const cart = new Map(); // key -> {nome, tam, preco, qtd}
+const $ = s => document.querySelector(s);
+
+function render() {
+  const tabs = $("#tabs"), menu = $("#menu");
+  MENU.forEach((sec, i) => {
+    const a = document.createElement("a"); a.href = "#s" + i; a.textContent = sec.cat; tabs.append(a);
+    const h = document.createElement("h2"); h.id = "s" + i; h.textContent = sec.cat; menu.append(h);
+    sec.itens.forEach(it => {
+      const el = document.createElement("article"); el.className = "item";
+      const sizes = Object.entries(it.tam).map(([t, p]) =>
+        `<button class="size" type="button" data-id="${it.id}" data-t="${t}">${t === "Única" ? "" : t + " · "}<b>${brl(p)}</b> +</button>`).join("");
+      el.innerHTML = `<div class="thumb" aria-hidden="true">${it.ico}</div>
+        <div class="info"><h3>${it.nome}</h3><p>${it.desc}</p><div class="row">${sizes}</div></div>`;
+      menu.append(el);
+    });
+  });
+  menu.addEventListener("click", e => {
+    const b = e.target.closest(".size"); if (!b) return;
+    const it = MENU.flatMap(s => s.itens).find(x => x.id === b.dataset.id);
+    const key = it.id + "|" + b.dataset.t;
+    const cur = cart.get(key) || { nome: it.nome, tam: b.dataset.t, preco: it.tam[b.dataset.t], qtd: 0 };
+    cur.qtd++; cart.set(key, cur); update();
+    b.animate([{ transform: "scale(1.08)" }, { transform: "scale(1)" }], 180);
+  });
+}
+
+function totals() {
+  let itens = 0, sub = 0;
+  cart.forEach(c => { itens += c.qtd; sub += c.qtd * c.preco; });
+  const entrega = document.querySelector('input[name=mode]:checked').value === "entrega";
+  const fee = entrega && itens ? LOJA.taxa : 0;
+  return { itens, sub, fee, total: sub + fee, entrega };
+}
+
+function update() {
+  const t = totals();
+  $("#total").textContent = brl(t.sub);
+  $("#count").textContent = t.itens ? `${t.itens} ${t.itens > 1 ? "itens" : "item"} no carrinho` : "Carrinho vazio";
+  $("#open").disabled = !t.itens;
+  const lines = $("#lines"); lines.innerHTML = "";
+  cart.forEach((c, k) => {
+    const d = document.createElement("div"); d.className = "line";
+    d.innerHTML = `<span>${c.nome}${c.tam === "Única" ? "" : " (" + c.tam + ")"}</span>
+      <span class="qty"><button type="button" data-k="${k}" data-d="-1">−</button>${c.qtd}<button type="button" data-k="${k}" data-d="1">+</button> ${brl(c.qtd * c.preco)}</span>`;
+    lines.append(d);
+  });
+  $("#fee").textContent = brl(t.fee);
+  $("#grand").textContent = brl(t.total);
+  $("#addrBox").hidden = !t.entrega;
+}
+
+function horario() {
+  const d = new Date(), h = d.getHours() + d.getMinutes() / 60;
+  const aberto = h >= LOJA.abre && h < LOJA.fecha;
+  $("#dot").classList.toggle("off", !aberto);
+  $("#status").textContent = aberto ? "Aberto agora · pedidos até 15h" : "Fechado agora · abre às 10h30";
+}
+
+function mensagem() {
+  const t = totals(); const linhas = [];
+  linhas.push("*Novo pedido - Sabor de Casa*", "");
+  cart.forEach(c => linhas.push(`${c.qtd}x ${c.nome}${c.tam === "Única" ? "" : " (" + c.tam + ")"} - ${brl(c.qtd * c.preco)}`));
+  linhas.push("");
+  if (t.fee) linhas.push("Entrega: " + brl(t.fee));
+  linhas.push("*Total: " + brl(t.total) + "*", "");
+  linhas.push("Nome: " + $("#name").value.trim());
+  linhas.push(t.entrega ? "Entregar em: " + $("#addr").value.trim() : "Vou retirar no balcão");
+  linhas.push("Pagamento: " + $("#pay").value);
+  const obs = $("#obs").value.trim(); if (obs) linhas.push("Obs.: " + obs);
+  return linhas.join("\n");
+}
+
+$("#open").onclick = () => { update(); $("#preview").hidden = true; $("#err").textContent = ""; $("#dlg").showModal(); };
+$("#lines").addEventListener("click", e => {
+  const b = e.target.closest("button[data-k]"); if (!b) return;
+  const c = cart.get(b.dataset.k); c.qtd += +b.dataset.d;
+  if (c.qtd <= 0) cart.delete(b.dataset.k);
+  update(); if (!cart.size) $("#dlg").close();
+});
+document.querySelectorAll("input[name=mode]").forEach(r => r.onchange = update);
+$("#form").addEventListener("submit", e => {
+  if (e.submitter && e.submitter.value === "cancel") return;
+  e.preventDefault();
+  const t = totals();
+  if (!$("#name").value.trim()) { $("#err").textContent = "Informe seu nome."; return; }
+  if (t.entrega && $("#addr").value.trim().length < 8) { $("#err").textContent = "Informe o endereço completo."; return; }
+  $("#err").textContent = "";
+  const msg = mensagem();
+  if (DEMO) { $("#msg").textContent = msg; $("#preview").hidden = false; $("#preview").scrollIntoView({ behavior: "smooth" }); return; }
+  window.open("https://wa.me/" + LOJA.whatsapp + "?text=" + encodeURIComponent(msg), "_blank");
+});
+
+render(); update(); horario();
+</script>
+</body>
+</html>
