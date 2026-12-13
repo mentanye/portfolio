@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Miguel Dias | Automações, planilhas e páginas de venda</title>
+<meta name="description" content="Portfólio de Miguel Dias: automações em Python, planilhas com painel e landing pages.">
+<style>
+:root{--azul:#1f4e79;--cinza:#5b6472}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1c2430;background:#f4f8fc;line-height:1.55}
+header{background:var(--azul);color:#fff;padding:3.5rem 1.2rem 3rem;text-align:center}
+header h1{font-size:2.3rem}
+header p{opacity:.9;font-size:1.1rem;margin-top:.4rem}
+.tags{margin-top:1.2rem;display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}
+.tags span{background:rgba(255,255,255,.15);padding:.3rem .8rem;border-radius:999px;font-size:.85rem}
+main{max-width:1000px;margin:-1.5rem auto 3rem;padding:0 1.2rem;display:grid;gap:1.5rem}
+.proj{background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(31,78,121,.1);overflow:hidden;display:grid;grid-template-columns:1.1fr 1fr}
+.proj img{width:100%;height:100%;object-fit:cover;object-position:top left;border-right:1px solid #e6ecf3;max-height:330px}
+.txt{padding:1.6rem}
+.txt h2{color:var(--azul);font-size:1.3rem;margin-bottom:.5rem}
+.txt p,.txt li{color:var(--cinza);font-size:.95rem}
+.txt ul{margin:.6rem 0 1rem 1.1rem}
+.links a{display:inline-block;margin:.3rem .5rem 0 0;padding:.5rem 1rem;border-radius:999px;background:var(--azul);color:#fff;text-decoration:none;font-weight:600;font-size:.9rem}
+.links a.sec{background:#e3eefb;color:var(--azul)}
+.obs{text-align:center;color:var(--cinza);font-size:.85rem}
+footer{text-align:center;padding:2rem;color:var(--cinza);font-size:.9rem}
+@media(max-width:760px){.proj{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Miguel Dias</h1>
+ <p>Automações em Python, planilhas que se calculam sozinhas e páginas que vendem.</p>
+ <div class="tags"><span>Python</span><span>Excel e Google Planilhas</span><span>HTML e CSS</span><span>Automação com IA</span><span>Juiz de Fora - MG</span></div>
+</header>
+<main>
+ <article class="proj">
+  <img src="planilha-financeira/painel.png" alt="Painel da planilha de controle financeiro">
+  <div class="txt">
+   <h2>Controle Financeiro PME</h2>
+   <p>Planilha para pequenas empresas acompanharem o dinheiro sem complicação.</p>
+   <ul><li>Lançamentos com listas prontas e cores automáticas</li><li>Painel com lucro, margem, resumo mensal e gráficos</li><li>Funciona no Excel e no Google Planilhas</li></ul>
+   <div class="links"><a href="planilha-financeira/controle-financeiro-pme.xlsx">Baixar planilha</a><a class="sec" href="https://github.com/mentanye/portfolio/tree/main/planilha-financeira">Código</a></div>
+  </div>
+ </article>
+ <article class="proj">
+  <img src="organizador-de-planilhas/antes-depois.png" alt="Planilha de clientes antes e depois da organização">
+  <div class="txt">
+   <h2>Organizador de planilhas de clientes</h2>
+   <p>Script em Python que transforma uma lista bagunçada em base limpa.</p>
+   <ul><li>Padroniza nomes, telefones, CPF, e-mails e datas</li><li>Une clientes duplicados</li><li>Lista o que precisa de revisão</li></ul>
+   <div class="links"><a href="organizador-de-planilhas/antes-depois.html">Ver antes e depois</a><a class="sec" href="https://github.com/mentanye/portfolio/tree/main/organizador-de-planilhas">Código</a></div>
+  </div>
+ </article>
+ <article class="proj">
+  <img src="landing-page/preview.png" alt="Landing page de clínica odontológica">
+  <div class="txt">
+   <h2>Landing page para clínica</h2>
+   <p>Página de captação rápida, feita para celular, com agendamento e WhatsApp.</p>
+   <ul><li>Formulário com máscara de telefone</li><li>Seções de tratamentos, passos e dúvidas</li><li>HTML e CSS puros, carrega rápido</li></ul>
+   <div class="links"><a href="landing-page/">Ver ao vivo</a><a class="sec" href="https://github.com/mentanye/portfolio/tree/main/landing-page">Código</a></div>
+  </div>
+ </article>
+ <p class="obs">Projetos de demonstração com dados e empresas fictícias.</p>
+</main>
+<footer>Contato pelas plataformas 99Freelas e VintePila: usuário mentanye · <a href="https://github.com/mentanye">github.com/mentanye</a></footer>
+</body>
+</html>
